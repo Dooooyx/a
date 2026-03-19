@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Demo Hands-On Module 5</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Login Demo Hands-On Module 5</h1>
+        
+        <!-- <div class="credentials">
+            <strong>Weak Credentials for Testing:</strong>
+            Username: <code>admin</code><br>
+            Password: <code>123</code>
+        </div> -->
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit">Login</button>
+            <button type="button" onclick="runBruteForce()">Run Brute Force Demo</button>
+        </form>
+        
+        <div class="attempt-counter" id="attemptCounter"></div>
+        <div class="result" id="result"></div>
+    </div>
+    
+    <script>
+        // Predefined weak credentials
+        const VALID_USERNAME = "admin";
+        const VALID_PASSWORD = "password";
+        
+        // Common weak passwords for brute force demo
+        const COMMON_PASSWORDS = ["password", "123456", "12345", "1234", "123", "1", "admin", "test", "user"];
+
+        // Generate all alphanumeric passwords iteratively
+        function* generateAlphanumericPasswords(maxLength) {
+            const charset = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const charsetLength = charset.length;
+            
+            // Generate passwords of increasing length
+            for (let length = 1; length <= maxLength; length++) {
+                // Calculate total combinations for this length
+                const totalCombinations = Math.pow(charsetLength, length);
+                
+                // Iterate through all combinations
+                for (let i = 0; i < totalCombinations; i++) {
+                    let password = "";
+                    let num = i;
+                    
+                    // Convert number to password using iterative approach
+                    for (let j = 0; j < length; j++) {
+                        password = charset[num % charsetLength] + password;
+                        num = Math.floor(num / charsetLength);
+                    }
+                    
+                    yield password;
+                }
+            }
+        }
+        
+        let attemptCount = 0;
+        
+        // Manual login
+        document.getElementById("loginForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            attemptCount++;
+            
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            
+            const resultDiv = document.getElementById("result");
+            const counterDiv = document.getElementById("attemptCounter");
+            
+            if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+                resultDiv.className = "result success";
+                resultDiv.innerHTML = `✅ <strong>Login Successful!</strong><br>Attempt #${attemptCount}`;
+                document.getElementById("password").value = "";
+                setTimeout(() => {
+                    window.location.href = "success.html";
+                }, 1500);
+            } else {
+                resultDiv.className = "result error";
+                resultDiv.innerHTML = `❌ <strong>Login Failed!</strong><br>Invalid credentials. Attempt #${attemptCount}`;
+            }
+            
+            counterDiv.innerHTML = `Total Attempts: ${attemptCount}`;
+        });
+        
+        // Brute force demonstration
+        async function runBruteForce() {
+            const resultDiv = document.getElementById("result");
+            const counterDiv = document.getElementById("attemptCounter");
+            
+            resultDiv.className = "result";
+            counterDiv.innerHTML = "Brute force in progress...";
+            
+            let localAttempts = 0;
+            let success = false;
+
+            // let generator = [...generateAlphanumericPasswords(4)]
+                        
+            // Simulate brute force by trying common passwords
+
+            for (let password of COMMON_PASSWORDS) { // let i =0; i < generator.length; i++
+                // const password = generator[i];
+                localAttempts++;
+                attemptCount++;
+                
+                if (password === VALID_PASSWORD) {
+                    resultDiv.className = "result success";
+                    resultDiv.innerHTML = `
+                        ✅ <strong>Brute Force Successful!</strong><br>
+                        Username: ${VALID_USERNAME}<br>
+                        Password Found: ${password}<br>
+                        Attempts Made: ${localAttempts}<br>
+                        Total Attempts: ${attemptCount}
+                    `;
+                    success = true;
+                    break;
+                }
+
+                const delay = ms => new Promise(res => setTimeout(res, ms));
+
+                // await delay(1);
+
+                counterDiv.innerHTML = `Trying password: ${password} (Attempt #${localAttempts})`;
+                
+            }
+            
+            if (!success) {
+                resultDiv.className = "result error";
+                resultDiv.innerHTML = `
+                    ❌ Password not found in common passwords list.<br>
+                    Attempts Made: ${localAttempts}<br>
+                    Total Attempts: ${attemptCount}
+                `;
+            }
+            
+            counterDiv.innerHTML = `Total Attempts: ${attemptCount}`;
+        }
+    </script>
+</body>
+</html>
